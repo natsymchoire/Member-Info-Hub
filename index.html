@@ -112,6 +112,24 @@
         color: #1e3a8a;
       }
 
+      .card-director-c {
+        background-color: #ede9fe;
+        border-color: #8b5cf6;
+        box-shadow: 0 4px 10px rgba(139, 92, 246, 0.15);
+      }
+
+      .card-director-c h3 {
+        color: #5b21b6;
+      }
+
+      .card-director-c .btn-printable-action {
+        background-color: #7c3aed;
+      }
+
+      .card-director-c .btn-printable-action:hover {
+        background-color: #6d28d9;
+      }
+
       .card-manager {
         background-color: #fce7f3;
         border-color: #f472b6;
@@ -419,6 +437,7 @@
       }
 
       /* Unified font size for Card A and Card C content boxes */
+      #ciaran-content,
       #director-content,
       #manager-content {
         font-size: 16px;
@@ -2278,18 +2297,34 @@
                 ><input
                   type="checkbox"
                   name="fault_area"
-                  value="Chorus Director's Notes for Next Rehearsal"
+                  value="Notes from David Young"
                 />
-                Chorus Director's Notes for Next Rehearsal</label
+                Notes from David Young</label
               >
               <label
                 ><input
                   type="checkbox"
                   name="fault_area"
-                  value="Chorus Director's Project Plan, Useful Weblinks etc"
+                  value="Nixon in China: Project Plan, Useful Weblinks etc"
                 />
-                Chorus Director's Project Plan, Useful Weblinks etc</label
+                Nixon in China: Project Plan, Useful Weblinks etc</label
               >
+              <label>
+                <input
+                  type="checkbox"
+                  name="fault_area"
+                  value="Notes from Ciarán Kelly"
+                />
+                Notes from Ciarán Kelly
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  name="fault_area"
+                  value="St Matthew Passion: Project Plan, Useful Weblinks, etc"
+                />
+                St Matthew Passion: Project Plan, Useful Weblinks, etc
+              </label>
               <label
                 ><input
                   type="checkbox"
@@ -2468,8 +2503,12 @@
         "https://nsc-calendar-proxy.natsymphchorus.workers.dev/";
       const DIRECTOR_NOTES_WORKER =
         "https://nsc-choral-director-notes.natsymphchorus.workers.dev";
+      const CIARAN_NOTES_WORKER =
+        "https://nsci-locum-chorus-director-notes.natsymphchorus.workers.dev";
       const DIRECTOR_B_WORKER =
         "https://nsci-project01-plan-populator.natsymphchorus.workers.dev";
+      const DIRECTOR_C_WORKER =
+        "https://nsci-project02-plan-populator.natsymphchorus.workers.dev";
       const MANAGER_NOTES_WORKER =
         "https://nch-manager-notes.natsymphchorus.workers.dev";
       const PROGRAM_NOTE_WORKER =
@@ -2498,7 +2537,9 @@
           await Promise.all([
             loadDynamicEvents(),
             loadDirectorNotes(),
+            loadCiaranNotes(),
             loadDirectorBNotes(),
+            loadDirectorCNotes(),
             loadManagerNotes(),
           ]);
 
@@ -2732,7 +2773,9 @@
 
           renderEvents();
           loadDirectorNotes();
+          loadCiaranNotes();
           loadDirectorBNotes();
+          loadDirectorCNotes();
           loadManagerNotes();
         } catch (err) {
           console.error("Error loading calendar events:", err);
@@ -2891,10 +2934,14 @@
           '<div class="card card-manager"><h3>Notes from Choir Manager</h3><div class="card-inner"><p id="manager-timestamp" style="font-size: 13px; color: #d32f2f; margin-top: 0; margin-bottom: 8px; font-weight: bold;">Last Updated: Loading...</p><div id="manager-content"><em>No notes currently available.</em></div><div style="text-align: right; margin-top: 5px;"><a href="javascript:void(0);" onclick="openManagerPrintView()" style="color: #6b1d54; font-weight: bold; font-size: 14px; text-decoration: none;">Open as separate printable file</a></div></div></div>';
 
         fullHTML +=
-          '<div class="card card-director"><h3>Chorus Director\'s Notes for Next Rehearsal</h3><div class="card-inner"><p id="director-timestamp" style="font-size: 13px; color: #d32f2f; margin-top: 0; margin-bottom: 8px; font-weight: bold;">Last Updated: Loading...</p><div id="director-content"><em>No notes currently available.</em></div><div style="text-align: right; margin-top: 5px;"><a href="javascript:void(0);" onclick="openDirectorPrintView()" style="color: #15803d; font-weight: bold; font-size: 14px; text-decoration: none;">Open as separate printable file</a></div></div></div>';
+          '<div class="card card-director"><h3>Notes from David Young</h3><div class="card-inner"><p id="director-timestamp" style="font-size: 13px; color: #d32f2f; margin-top: 0; margin-bottom: 8px; font-weight: bold;">Last Updated: Loading...</p><div id="director-content"><em>No notes currently available.</em></div><div style="text-align: right; margin-top: 5px;"><a href="javascript:void(0);" onclick="openDirectorPrintView()" style="color: #15803d; font-weight: bold; font-size: 14px; text-decoration: none;">Open as separate printable file</a></div></div></div>';
 
         fullHTML +=
-          '<div class="card card-director-b"><h3>Chorus Director\'s Project Plan, Useful Weblinks etc</h3><div class="card-inner"><div><span id="director-b-timestamp" class="update-flag-banner" style="display: none;"></span></div><button onclick="openDirectorBPrintView()" class="btn-printable-action">Open in new window</button></div></div>';
+          '<div class="card card-director-b"><h3>Nixon in China: Project Plan, Useful Weblinks etc</h3><div class="card-inner"><div><span id="director-b-timestamp" class="update-flag-banner" style="display: none;"></span></div><button onclick="openDirectorBPrintView()" class="btn-printable-action">Open in new window</button></div></div>';
+        fullHTML +=
+          '<div class="card card-director"><h3>Notes from Ciarán Kelly</h3><div class="card-inner"><p id="ciaran-timestamp" style="font-size: 13px; color: #d32f2f; margin-top: 0; margin-bottom: 8px; font-weight: bold;">Last Updated: Loading...</p><div id="ciaran-content"><em>No notes currently available.</em></div><div style="text-align: right; margin-top: 5px;"><a href="javascript:void(0);" onclick="openCiaranPrintView()" style="color: #15803d; font-weight: bold; font-size: 14px; text-decoration: none;">Open as separate printable file</a></div></div></div>';
+        fullHTML +=
+          '<div class="card card-director-c"><h3>St Matthew Passion: Project Plan, Useful Weblinks, etc</h3><div class="card-inner"><div><span id="director-c-timestamp" class="update-flag-banner" style="display: none;"></span></div><button onclick="openDirectorCPrintView()" class="btn-printable-action">Open in new window</button></div></div>';
 
         fullHTML += '<div class="section-subheading">Future Events</div>';
 
@@ -2960,7 +3007,9 @@
         showAllFuture = true;
         renderEvents();
         loadDirectorNotes();
+        loadCiaranNotes();
         loadDirectorBNotes();
+        loadDirectorCNotes();
         loadManagerNotes();
         window.scrollBy({ top: 300, behavior: "smooth" });
       }
@@ -2970,7 +3019,9 @@
         showAllFuture = false;
         renderEvents();
         loadDirectorNotes();
+        loadCiaranNotes();
         loadDirectorBNotes();
+        loadDirectorCNotes();
         loadManagerNotes();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -2981,12 +3032,18 @@
           '<div class="card card-event-1"><h3>Schedule Notice</h3><div class="card-inner"><p style="margin-top: 0;">Unable to load live calendar feed automatically. Please view the <a href="https://calendar.google.com/calendar/embed?src=natsymphchorus%40gmail.com&ctz=Europe%2FDublin" target="_blank" style="color: #1e3a8a; font-weight: bold;" onclick="closeAllAbsenceCards()">Choir Calendar</a> directly.</p></div></div>' +
           '<div class="section-subheading">Current Notes</div>' +
           '<div class="card card-manager"><h3>Notes from Choir Manager</h3><div class="card-inner"><p id="manager-timestamp" style="font-size: 13px; color: #d32f2f; margin-top: 0; margin-bottom: 8px; font-weight: bold;">Last Updated: Loading...</p><div id="manager-content"><em>No notes currently available.</em></div><div style="text-align: right; margin-top: 5px;"><a href="javascript:void(0);" onclick="openManagerPrintView()" style="color: #6b1d54; font-weight: bold; font-size: 13px; text-decoration: none;">Open as separate printable file</a></div></div></div>' +
-          '<div class="card card-director"><h3>Chorus Director\'s Notes for Next Rehearsal</h3><div class="card-inner"><p id="director-timestamp" style="font-size: 13px; color: #d32f2f; margin-top: 0; margin-bottom: 8px; font-weight: bold;">Last Updated: Loading...</p><div id="director-content"><em>No notes currently available.</em></div><div style="text-align: right; margin-top: 5px;"><a href="javascript:void(0);" onclick="openDirectorPrintView()" style="color: #15803d; font-weight: bold; font-size: 14px; text-decoration: none;">Open as separate printable file</a></div></div></div>' +
-          '<div class="card card-director-b"><h3>Chorus Director\'s Project Plan, Useful Weblinks etc</h3><div class="card-inner"><div><span id="director-b-timestamp" class="update-flag-banner" style="display: none;"></span></div><button onclick="openDirectorBPrintView()" class="btn-printable-action">Open in new window</button></div></div>';
+          '<div class="card card-director"><h3>Notes from David Young</h3><div class="card-inner"><p id="director-timestamp" style="font-size: 13px; color: #d32f2f; margin-top: 0; margin-bottom: 8px; font-weight: bold;">Last Updated: Loading...</p><div id="director-content"><em>No notes currently available.</em></div><div style="text-align: right; margin-top: 5px;"><a href="javascript:void(0);" onclick="openDirectorPrintView()" style="color: #15803d; font-weight: bold; font-size: 14px; text-decoration: none;">Open as separate printable file</a></div></div></div>' +
+          '<div class="card card-director-b"><h3>Nixon in China: Project Plan, Useful Weblinks etc</h3><div class="card-inner"><div><span id="director-b-timestamp" class="update-flag-banner" style="display: none;"></span></div><button onclick="openDirectorBPrintView()" class="btn-printable-action">Open in new window</button></div></div>';
+        fallbackHTML +=
+          '<div class="card card-director"><h3>Notes from Ciarán Kelly</h3><div class="card-inner"><p id="ciaran-timestamp" style="font-size: 13px; color: #d32f2f; margin-top: 0; margin-bottom: 8px; font-weight: bold;">Last Updated: Loading...</p><div id="ciaran-content"><em>No notes currently available.</em></div><div style="text-align: right; margin-top: 5px;"><a href="javascript:void(0);" onclick="openCiaranPrintView()" style="color: #15803d; font-weight: bold; font-size: 14px; text-decoration: none;">Open as separate printable file</a></div></div></div>';
+        fallbackHTML +=
+          '<div class="card card-director-c"><h3>St Matthew Passion: Project Plan, Useful Weblinks, etc</h3><div class="card-inner"><div><span id="director-c-timestamp" class="update-flag-banner" style="display: none;"></span></div><button onclick="openDirectorCPrintView()" class="btn-printable-action">Open in new window</button></div></div>';
 
         document.getElementById("events-container").innerHTML = fallbackHTML;
         loadDirectorNotes();
+        loadCiaranNotes();
         loadDirectorBNotes();
+        loadDirectorCNotes();
         loadManagerNotes();
       }
 
@@ -3056,86 +3113,95 @@
         contentEl.before(btn);
       }
 
-      async function loadDirectorNotes() {
+      function loadCiaranNotes() {
+        return loadDirectorNotes(CIARAN_NOTES_WORKER, "ciaran");
+      }
+
+      async function loadDirectorNotes(
+        workerUrl = DIRECTOR_NOTES_WORKER,
+        prefix = "director",
+      ) {
         try {
-          const response = await fetch(DIRECTOR_NOTES_WORKER);
+          const response = await fetch(workerUrl);
           if (response.ok) {
             const data = await response.json();
             if (data.content) {
-              const contentEl = document.getElementById("director-content");
-              if (contentEl) contentEl.innerHTML = data.content;
-            }
-            
-            if (data.modifiedTime) {
-                            // TEMPORARY BYPASS: Suppress Nixon in China update banner
-              // for document modifications before 15:00 on 2 December 2026.
-              if (
-                workerUrl === DIRECTOR_B_WORKER &&
-                new Date(data.modifiedTime) <
-                  new Date("2026-12-02T15:00:00Z")
-              ) {
-                const timeEl = document.getElementById(timestampId);
-                if (timeEl) timeEl.style.display = "none";
-                return;
+              const contentEl = document.getElementById(prefix + "-content");
+              if (contentEl) {
+                const isolatedContent =
+                  contentEl.shadowRoot ||
+                  contentEl.attachShadow({ mode: "open" });
+
+                isolatedContent.innerHTML = data.content;
               }
-              const actualDate = new Date(data.modifiedTime);
-
-              // Temporary override for 25 November 2026.
-              // Remove this exception once genuinely new notes arrive.
-              const actualIrishDate = actualDate.toLocaleDateString(
-                "en-GB",
-                {
-                  timeZone: "Europe/Dublin",
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric"
-                }
-              );
-
-              const effectiveModifiedTime =
-                actualIrishDate === "25/11/2026"
-                  ? "2026-10-16T11:39:00Z"
-                  : data.modifiedTime;
-
-              const dateObj = new Date(effectiveModifiedTime);
+            }
+            if (data.modifiedTime) {
+              const dateObj = new Date(data.modifiedTime);
               const formattedDate = dateObj.toLocaleDateString("en-GB", {
                 weekday: "long",
                 day: "numeric",
                 month: "long",
                 year: "numeric",
-                timeZone: "Europe/Dublin"
               });
               const formattedTime = dateObj.toLocaleTimeString("en-GB", {
                 hour: "2-digit",
                 minute: "2-digit",
-                timeZone: "Europe/Dublin"
               });
-
-              const timeEl = document.getElementById("director-timestamp");
+              const timeEl = document.getElementById(prefix + "-timestamp");
               if (timeEl)
                 timeEl.innerText =
                   "Last Updated: " + formattedTime + " on " + formattedDate;
-
-              applyNotesAgeCollapse("director", effectiveModifiedTime);
-
+              applyNotesAgeCollapse(prefix, data.modifiedTime);
+              // TEMPORARY BYPASS: Locum Chorus Director's Last Updated indicator
+              if (prefix === "ciaran" && timeEl) {
+                timeEl.style.display =
+                  new Date(data.modifiedTime) < new Date("2026-12-02T16:00:00Z")
+                    ? "none"
+                    : "";
+              }
+              // TEMPORARY BYPASS: Ciarán Kelly's Last Updated indicator
+              if (prefix === "ciaran" && timeEl) {
+                timeEl.style.display =
+                  new Date(data.modifiedTime) < new Date("2026-12-02T16:00:00Z")
+                    ? "none"
+                    : "";
+              }
             } else {
-              const timeEl = document.getElementById("director-timestamp");
+              const timeEl = document.getElementById(prefix + "-timestamp");
               if (timeEl) timeEl.innerText = "Last Updated: Unavailable";
             }
           }
         } catch (e) {
           console.error("Failed to load director notes", e);
-          const el = document.getElementById("director-timestamp");
+          const el = document.getElementById(prefix + "-timestamp");
           if (el) el.innerText = "Last Updated: Unavailable";
         }
       }
 
-      async function loadDirectorBNotes() {
+      function loadDirectorCNotes() {
+        return loadDirectorBNotes(DIRECTOR_C_WORKER, "director-c-timestamp");
+      }
+
+      async function loadDirectorBNotes(
+        workerUrl = DIRECTOR_B_WORKER,
+        timestampId = "director-b-timestamp",
+      ) {
         try {
-          const response = await fetch(DIRECTOR_B_WORKER);
+          const response = await fetch(workerUrl);
           if (response.ok) {
             const data = await response.json();
             if (data.modifiedTime) {
+              // TEMPORARY BYPASS: Suppress both project plan update banners
+              // for document modifications before 15:00 on 2 December 2026.
+              if (
+                (workerUrl === DIRECTOR_B_WORKER ||
+                  workerUrl === DIRECTOR_C_WORKER) &&
+                new Date(data.modifiedTime) < new Date("2026-12-02T15:00:00Z")
+              ) {
+                const timeEl = document.getElementById(timestampId);
+                if (timeEl) timeEl.style.display = "none";
+                return;
+              }
               const options = {
                 timeZone: "Europe/Dublin",
                 year: "numeric",
@@ -3167,7 +3233,7 @@
                 (todayTime - docTime) / (1000 * 60 * 60 * 24),
               );
 
-              const timeEl = document.getElementById("director-b-timestamp");
+              const timeEl = document.getElementById(timestampId);
               if (timeEl) {
                 if (diffDays === 0) {
                   timeEl.innerText = "⚠️ Updated today";
@@ -3197,8 +3263,8 @@
             }
           }
         } catch (e) {
-          console.error("Failed to load director B notes timestamp", e);
-          const timeEl = document.getElementById("director-b-timestamp");
+          console.error("Failed to load project plan timestamp", e);
+          const timeEl = document.getElementById(timestampId);
           if (timeEl) timeEl.style.display = "none";
         }
       }
@@ -3210,7 +3276,13 @@
             const data = await response.json();
             if (data.content) {
               const contentEl = document.getElementById("manager-content");
-              if (contentEl) contentEl.innerHTML = data.content;
+              if (contentEl) {
+                const isolatedContent =
+                  contentEl.shadowRoot ||
+                  contentEl.attachShadow({ mode: "open" });
+
+                isolatedContent.innerHTML = data.content;
+              }
             }
             if (data.modifiedTime) {
               const dateObj = new Date(data.modifiedTime);
@@ -3241,11 +3313,20 @@
         }
       }
 
-      function openDirectorPrintView() {
+      function openCiaranPrintView() {
+        openDirectorPrintView("ciaran", "Notes from Ciarán Kelly");
+      }
+
+      function openDirectorPrintView(
+        prefix = "director",
+        notesTitle = "Notes from David Young",
+      ) {
         closeAllAbsenceCards();
-        const contentEl = document.getElementById("director-content");
-        const timeEl = document.getElementById("director-timestamp");
-        const contentHTML = contentEl ? contentEl.innerHTML : "";
+        const contentEl = document.getElementById(prefix + "-content");
+        const timeEl = document.getElementById(prefix + "-timestamp");
+        const contentHTML = contentEl
+          ? (contentEl.shadowRoot || contentEl).innerHTML
+          : "";
         const timestampText = timeEl ? timeEl.innerText : "";
 
         const printPageHTML =
@@ -3254,7 +3335,7 @@
           "<head>" +
           '<meta charset="utf-8">' +
           '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-          "<title>Chorus Director's Notes for Next Rehearsal - Printable View</title>" +
+          `<title>${notesTitle} - Printable View</title>` +
           "<style>" +
           "body { font-family: Arial, sans-serif; padding: 20px; color: #222; line-height: 1.6; max-width: 700px; margin: 0 auto; }" +
           "h2 { color: #15803d; border-bottom: 2px solid #15803d; padding-bottom: 8px; margin-top: 0; }" +
@@ -3272,7 +3353,7 @@
           '<button class="print-btn" onclick="window.print()">Print This Page</button>' +
           '<button class="close-btn" onclick="window.close()">Close Page</button>' +
           "</div>" +
-          "<h2>Chorus Director's Notes for Next Rehearsal</h2>" +
+          `<h2>${notesTitle}</h2>` +
           '<div class="timestamp">' +
           timestampText +
           "</div>" +
@@ -3287,7 +3368,21 @@
         window.open(blobUrl, "_blank");
       }
 
-      async function openDirectorBPrintView() {
+      function openDirectorCPrintView() {
+        openDirectorBPrintView(
+          DIRECTOR_C_WORKER,
+          "St Matthew Passion: Project Plan, Useful Weblinks, etc",
+          "#5b21b6",
+          "#7c3aed",
+        );
+      }
+
+      async function openDirectorBPrintView(
+        workerUrl = DIRECTOR_B_WORKER,
+        projectTitle = "Nixon in China: Project Plan, Useful Weblinks etc",
+        themeColour = "#1e3a8a",
+        hoverColour = "#1d4ed8",
+      ) {
         closeAllAbsenceCards();
         const win = window.open("", "_blank");
         if (win) {
@@ -3297,14 +3392,14 @@
               "<head>" +
               '<meta charset="utf-8">' +
               '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-              "<title>Chorus Director's Project Plan - New Window</title>" +
+              `<title>${projectTitle} - New Window</title>` +
               "<style>" +
               "body { font-family: Arial, sans-serif; padding: 20px; color: #222; line-height: 1.6; max-width: 700px; margin: 0 auto; }" +
-              "h2 { color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; margin-top: 0; }" +
+              `h2 { color: ${themeColour}; border-bottom: 2px solid ${themeColour}; padding-bottom: 8px; margin-top: 0; }` +
               ".timestamp { font-size: 14px; color: #d32f2f; margin-bottom: 20px; font-style: italic; font-weight: bold; }" +
               ".btn-container { margin-bottom: 30px; display: flex; gap: 10px; }" +
-              ".print-btn { background: #1e3a8a; color: white; border: none; padding: 10px 20px; font-size: 14px; font-weight: bold; border-radius: 4px; cursor: pointer; }" +
-              ".print-btn:hover { background: #1d4ed8; }" +
+              `.print-btn { background: ${themeColour}; color: white; border: none; padding: 10px 20px; font-size: 14px; font-weight: bold; border-radius: 4px; cursor: pointer; }` +
+              `.print-btn:hover { background: ${hoverColour}; }` +
               ".close-btn { background: #78716c; color: white; border: none; padding: 10px 20px; font-size: 14px; font-weight: bold; border-radius: 4px; cursor: pointer; }" +
               ".close-btn:hover { background: #57534e; }" +
               "@media print { .btn-container { display: none; } }" +
@@ -3315,7 +3410,7 @@
               '<button class="print-btn" onclick="window.print()">Print This Page</button>' +
               '<button class="close-btn" onclick="window.close()">Close Page</button>' +
               "</div>" +
-              "<h2>Chorus Director's Project Plan, Useful Weblinks etc</h2>" +
+              `<h2>${projectTitle}</h2>` +
               '<div id="print-timestamp" class="timestamp" style="display: none;"></div>' +
               '<div id="print-content" style="font-size: 16px;"><em>Loading project plan...</em></div>' +
               "</body>" +
@@ -3324,7 +3419,7 @@
         }
 
         try {
-          const response = await fetch(DIRECTOR_B_WORKER);
+          const response = await fetch(workerUrl);
           if (!response.ok)
             throw new Error("Server returned status " + response.status);
 
@@ -3393,7 +3488,7 @@
           }
         } catch (err) {
           console.error(
-            "Failed to load director B content for new window view:",
+            "Failed to load project plan content for new window view:",
             err,
           );
           if (win && !win.closed) {
@@ -3410,7 +3505,9 @@
         closeAllAbsenceCards();
         const contentEl = document.getElementById("manager-content");
         const timeEl = document.getElementById("manager-timestamp");
-        const contentHTML = contentEl ? contentEl.innerHTML : "";
+        const contentHTML = contentEl
+          ? (contentEl.shadowRoot || contentEl).innerHTML
+          : "";
         const timestampText = timeEl ? timeEl.innerText : "";
 
         const printPageHTML =
