@@ -3067,6 +3067,17 @@
             }
             
             if (data.modifiedTime) {
+                            // TEMPORARY BYPASS: Suppress Nixon in China update banner
+              // for document modifications before 15:00 on 2 December 2026.
+              if (
+                workerUrl === DIRECTOR_B_WORKER &&
+                new Date(data.modifiedTime) <
+                  new Date("2026-12-02T15:00:00Z")
+              ) {
+                const timeEl = document.getElementById(timestampId);
+                if (timeEl) timeEl.style.display = "none";
+                return;
+              }
               const actualDate = new Date(data.modifiedTime);
 
               // Temporary override for 25 November 2026.
